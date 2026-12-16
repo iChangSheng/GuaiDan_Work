@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>写一封信 · 心邮局</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" />
+<link rel="stylesheet" href="style.css" />
+<style>
+/* ============ 写信页 ============ */
+.page-head{padding:52px 0 34px;text-align:center;}
+.page-head h1{font-size:44px;letter-spacing:2px;margin:14px 0 12px;}
+.page-head h1 .hl{position:relative;display:inline-block;}
+.page-head h1 .hl::after{
+  content:"";position:absolute;left:-6px;right:-6px;bottom:4px;height:14px;
+  background:var(--butter);z-index:-1;transform:rotate(-1deg);
+  border-radius:12px 18px 10px 16px/16px 10px 18px 12px;
+}
+.page-head p{font-size:15px;color:var(--ink-soft);}
+
+.write-grid{display:grid;grid-template-columns:1.5fr .8fr;gap:28px;align-items:start;padding-bottom:20px;}
+
+/* 信纸 */
+.sheet{
+  position:relative;border:2.4px solid var(--ink);border-radius:var(--r1);
+  background:#fff;box-shadow:var(--sh-big);padding:38px 34px 30px;
+}
+.sheet .to{font-size:13px;letter-spacing:2px;color:var(--ink-soft);margin-bottom:18px;}
+.sheet .to b{font-family:"ZCOOL KuaiLe",sans-serif;font-weight:400;color:var(--ink);letter-spacing:1px;}
+.title-input{
+  width:100%;border:0;border-bottom:2px dashed rgba(63,58,52,.35);
+  background:transparent;padding:6px 2px 10px;font-size:22px;outline:none;
+  font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;letter-spacing:1px;
+}
+.title-input::placeholder{color:#C6BFB3;font-family:"Noto Sans SC",sans-serif;font-size:16px;letter-spacing:0;}
+.body-area{
+  width:100%;border:0;background:transparent;resize:vertical;
+  min-height:300px;margin-top:16px;padding:0;outline:none;
+  font-size:16px;line-height:2.05;
+  background-image:repeating-linear-gradient(180deg,transparent 0 32px,rgba(63,58,52,.09) 32px 33px);
+  background-position:0 12px;
+}
+.body-area::placeholder{color:#C6BFB3;}
+
+.sheet-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  margin-top:8px;padding-top:16px;border-top:2px dashed rgba(63,58,52,.18);
+}
+.counter{font-size:12.5px;color:var(--ink-ghost);letter-spacing:1px;}
+.sheet-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+
+/* 情绪区 */
+.mood-block{margin-top:22px;}
+.mood-block .label{font-size:13.5px;color:var(--ink-soft);margin-bottom:12px;display:block;}
+.mood-block .label b{font-weight:500;color:var(--ink);}
+
+/* 右侧便签 */
+.side{display:grid;gap:20px;}
+.note{
+  border:2.4px solid var(--ink);border-radius:var(--r2);background:var(--paper-2);
+  box-shadow:var(--sh);padding:24px 24px 22px;position:relative;
+}
+.note h4{font-size:17px;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.note h4 svg{width:24px;height:24px;flex:0 0 auto;}
+.note p{font-size:13.5px;color:var(--ink-soft);line-height:1.95;}
+.starters{display:flex;flex-direction:column;gap:9px;margin-top:14px;}
+.starter{
+  text-align:left;border:1.8px dashed rgba(63,58,52,.35);background:#fff;
+  border-radius:14px 16px 13px 17px/17px 13px 16px 14px;
+  padding:8px 13px;font-size:13px;color:var(--ink-soft);transition:.15s;
+}
+.starter:hover{background:var(--butter);color:var(--ink);transform:translateY(-1px);}
+.note.tint-mint{background:var(--mint);}
+.note.tint-butter{background:var(--butter);}
+.hotline-line{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1.8px dashed rgba(63,58,52,.22);}
+.hotline-line:last-child{border-bottom:0;}
+.hotline-line strong{font-family:"ZCOOL KuaiLe",sans-serif;font-size:20px;letter-spacing:1px;}
+.hotline-line span{font-size:12.5px;color:var(--ink-soft);}
+
+/* 保存提示 */
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);
+  background:var(--ink);color:#FFF9EE;font-size:14px;
+  padding:11px 22px;border-radius:999px;opacity:0;pointer-events:none;
+  transition:.28s;z-index:120;box-shadow:0 10px 24px rgba(63,58,52,.25);
+}
+.toast.on{opacity:1;transform:translate(-50%,0);}
+
+@media (max-width:900px){
+  .write-grid{grid-template-columns:1fr;}
+  .page-head h1{font-size:33px;}
+  .sheet{padding:28px 22px 24px;}
+}
+</style>
+</head>
+<body>
+<div class="paper-grain" aria-hidden="true"></div>
+
+<!-- ===================== 导航 ===================== -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="index.html" aria-label="心邮局 首页">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M5 16c0-4 2-6 6-6h26c4 0 6 2 6 6v18c0 4-2 6-6 6H11c-4 0-6-2-6-6Z" fill="#F9DCD6" stroke="#3F3A34" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M6 17l18 12 18-12" stroke="#3F3A34" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M24 4c-2.4-3.2-8-2.6-8 1.4 0 3.2 4.6 5.8 8 7.8 3.4-2 8-4.6 8-7.8 0-4-5.6-4.6-8-1.4Z" fill="#F2C3BA" stroke="#3F3A34" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      <span class="logo-txt"><strong>心邮局</strong><em>AI 情绪邮箱</em></span>
+    </a>
+    <nav class="menu" aria-label="导航">
+      <a href="index.html">首页</a>
+      <a href="write.html" class="on">写一封信</a>
+      <a href="mailbox.html">我的信箱</a>
+      <a href="index.html#safety">安全守护</a>
+    </nav>
+    <a class="btn btn-fill btn-sm" href="mailbox.html"><span>我的信箱</span></a>
+  </div>
+</header>
+
+<!-- ===================== 页头 ===================== -->
+<div class="page-head">
+  <span class="pill"><i></i><span>写完可以直接投递，也可以先存成草稿，草稿会出现在「我的信箱」里</span></span>
+  <h1>写下<span class="hl">你的这封信</span></h1>
+  <p>不用组织语言，不用讲道理。想到哪儿写到哪儿，写给一个不会评判你的收信人。</p>
+</div>
+
+<!-- ===================== 写信主体 ===================== -->
+<main class="wrap write-grid">
+
+  <!-- 信纸 -->
+  <section class="sheet reveal">
+    <span class="tape" aria-hidden="true"></span>
+    <p class="to">寄给：<b>心邮局</b> · 寄信人：匿名</p>
+
+    <input class="title-input" id="titleInput" maxlength="30" placeholder="给这封信起个名字（可以不写）" />
+
+    <textarea class="body-area" id="bodyInput" placeholder="把心里想说的话写在这里……
+比如：今天其实有一件小事让我很难受，但我不敢跟任何人说。"></textarea>
+
+    <div class="sheet-bar">
+      <span class="counter" id="counter"><span>0</span> 字 · 草稿会自动保存在这台设备</span>
+      <div class="sheet-acts">
+        <button class="btn btn-ghost btn-sm" id="clearBtn"><span>清空重写</span></button>
+        <button class="btn btn-ghost btn-sm" id="draftBtn"><span>存成草稿</span></button>
+        <button class="btn btn-fill" id="sendBtn">
+          <span>投递这封信</span>
+          <svg width="17" height="12" viewBox="0 0 20 12" fill="none" aria-hidden="true">
+            <path d="M1 6h16M12 1.5 17 6l-5 4.5" stroke="#3F3A34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mood-block">
+      <span class="label">这封信里，你的天气更接近哪一种？<b>（选一个，回信语气会跟着变化）</b></span>
+      <div class="chips" id="chips">
+        <button class="chip" data-key="sunny"  style="--chip-c:#FBEFC8"><i></i><span>晴朗</span></button>
+        <button class="chip" data-key="cloudy" style="--chip-c:#D9EAF7"><i></i><span>有点闷</span></button>
+        <button class="chip" data-key="rainy"  style="--chip-c:#CFC2EC"><i></i><span>下雨了</span></button>
+        <button class="chip" data-key="windy"  style="--chip-c:#D5EBDE"><i></i><span>坐不住</span></button>
+        <button class="chip" data-key="foggy"  style="--chip-c:#E8E2D8"><i></i><span>说不清</span></button>
+        <button class="chip" data-key="tired"  style="--chip-c:#F9DCD6"><i></i><span>很累</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 侧边便签 -->
+  <aside class="side">
+    <div class="note tint-butter reveal">
+      <h4>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2c1 4 3 6 7 7-4 1-6 3-7 7-1-4-3-6-7-7 4-1 6-3 7-7Z" fill="#FFFDF7" stroke="#3F3A34" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <span>写不出来的话，可以这样开头</span>
+      </h4>
+      <p>点一句，直接塞进信纸里，然后接着往下写就好。</p>
+      <div class="starters">
+        <button class="starter" data-txt="今天有件事，我一直没跟任何人说：">今天有件事，我一直没跟任何人说：</button>
+        <button class="starter" data-txt="其实我不是不想努力，只是……">其实我不是不想努力，只是……</button>
+        <button class="starter" data-txt="我最害怕别人发现的是：">我最害怕别人发现的是：</button>
+        <button class="starter" data-txt="如果可以重来一次，我想对那天的自己说：">如果可以重来一次，我想对那天的自己说：</button>
+      </div>
+    </div>
+
+    <div class="note tint-mint reveal">
+      <h4>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="4" fill="#FFFDF7" stroke="#3F3A34" stroke-width="1.8"/><path d="M8 10V8a4 4 0 0 1 8 0v2" stroke="#3F3A34" stroke-width="1.8" stroke-linecap="round"/><path d="M12 14v3" stroke="#3F3A34" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>这封信只属于你</span>
+      </h4>
+      <p>信件保存在本机浏览器里，不上传、不同步、不展示给家长和老师。清空浏览器数据会一并删除，需要留存的可以截图或复制下来。</p>
+    </div>
+
+    <div class="note reveal">
+      <h4>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 13c0-4 3-7 8-7s8 3 8 7-3 7-8 7c-1.4 0-2.6-.2-3.7-.6L4 20l1.2-3.4C4.4 15.5 4 14.3 4 13Z" fill="#F9DCD6" stroke="#3F3A34" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <span>如果撑不住了</span>
+      </h4>
+      <p style="margin-bottom:8px;">出现伤害自己的念头时，请一定找真人聊：</p>
+      <div class="hotline-line"><strong>12356</strong><span>全国心理援助热线</span></div>
+      <div class="hotline-line"><strong>12355</strong><span>青少年服务台</span></div>
+      <div class="hotline-line"><strong>110 / 120</strong><span>正在发生的危险</span></div>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <div class="wrap foot-line">
+    <span>心邮局 · 青少年 AI 情绪邮箱 · 校园公益设计概念</span>
+    <span class="deco">
+      <svg width="26" height="18" viewBox="0 0 26 18" fill="none" aria-hidden="true"><path d="M2 12c4-6 8-6 12 0s8 6 10 0" stroke="#B9B1A4" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>回信由本页规则生成，不构成心理诊断</span>
+    </span>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="store.js"></script>
+<script>
+/* ===================== 写信页逻辑 ===================== */
+var titleEl = document.getElementById('titleInput');
+var bodyEl  = document.getElementById('bodyInput');
+var counter = document.getElementById('counter');
+var toastEl = document.getElementById('toast');
+var chips   = document.querySelectorAll('#chips .chip');
+var chosenMood = '';
+var currentDraftId = param('draft') || '';   // 从信箱点「继续写」进来时带草稿 id
+
+function markMood(key){
+  chosenMood = key;
+  for (var m = 0; m < chips.length; m++) {
+    chips[m].classList.toggle('on', chips[m].getAttribute('data-key') === key);
+  }
+}
+
+/* --- 情绪选择 --- */
+for (var i = 0; i < chips.length; i++) {
+  chips[i].addEventListener('click', function () {
+    chosenMood = this.getAttribute('data-key');
+    for (var j = 0; j < chips.length; j++) chips[j].classList.remove('on');
+    this.classList.add('on');
+    saveDraft();
+  });
+}
+
+/* --- 字数统计 --- */
+function updateCount() {
+  var n = bodyEl.value.replace(/\s/g, '').length;
+  counter.innerHTML = '<span>' + n + '</span> 字 · 草稿会自动保存在这台设备';
+}
+
+/* --- 草稿 --- */
+var draftTimer = null;
+function saveDraft() {
+  var data = { id: currentDraftId, title: titleEl.value, body: bodyEl.value, mood: chosenMood, ts: Date.now() };
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(data)); } catch (e) {}
+}
+/* 把草稿真正存进「我的信箱」，草稿箱里能看到并接着写 */
+function persistDraft() {
+  if (!currentDraftId) currentDraftId = makeId();
+  upsertLetter({
+    id: currentDraftId,
+    title: titleEl.value.trim(),
+    content: bodyEl.value,
+    mood: chosenMood || 'foggy',
+    ts: Date.now(),
+    status: 'draft'
+  });
+  saveDraft();
+}
+function scheduleDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(saveDraft, 500);
+}
+function restoreDraft() {
+  /* 优先：从信箱点进来，读指定的那封草稿 */
+  if (currentDraftId) {
+    var d0 = getLetter(currentDraftId);
+    if (d0) {
+      titleEl.value = d0.title || '';
+      bodyEl.value  = d0.content || '';
+      if (d0.mood) markMood(d0.mood);
+      showToast('已打开「我的信箱」里的这封草稿');
+      return;
+    }
+  }
+  var raw = null;
+  try { raw = localStorage.getItem(DRAFT_KEY); } catch (e) {}
+  if (!raw) return;
+  var d;
+  try { d = JSON.parse(raw); } catch (e) { return; }
+  if (!d || (!d.body && !d.title)) return;
+  titleEl.value = d.title || '';
+  bodyEl.value  = d.body || '';
+  if (d.id) currentDraftId = d.id;
+  if (d.mood) markMood(d.mood);
+  showToast('已帮你恢复上次没写完的草稿');
+}
+
+/* --- 提示条 --- */
+var toastTimer = null;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2200);
+}
+
+/* --- 开头句式 --- */
+var starters = document.querySelectorAll('.starter');
+for (var s = 0; s < starters.length; s++) {
+  starters[s].addEventListener('click', function () {
+    var txt = this.getAttribute('data-txt');
+    bodyEl.value = bodyEl.value ? bodyEl.value + '\n' + txt : txt;
+    bodyEl.focus();
+    bodyEl.setSelectionRange(bodyEl.value.length, bodyEl.value.length);
+    updateCount(); saveDraft();
+  });
+}
+
+/* --- 按钮 --- */
+document.getElementById('clearBtn').addEventListener('click', function () {
+  if (!bodyEl.value && !titleEl.value) return;
+  if (!confirm('确定清空这封信吗？清空后无法恢复。')) return;
+  titleEl.value = ''; bodyEl.value = '';
+  chosenMood = ''; currentDraftId = '';
+  for (var j = 0; j < chips.length; j++) chips[j].classList.remove('on');
+  updateCount(); clearDraft(); showToast('已经清空，可以重新开始');
+});
+
+document.getElementById('draftBtn').addEventListener('click', function () {
+  if (!bodyEl.value.trim()) { showToast('先写一点点，再存草稿吧'); return; }
+  persistDraft();
+  showToast('已存进「我的信箱 · 草稿」，随时可以接着写');
+});
+
+document.getElementById('sendBtn').addEventListener('click', function () {
+  var content = bodyEl.value.trim();
+  if (!content) {
+    showToast('信还是空的，写一句也好');
+    bodyEl.focus();
+    return;
+  }
+  if (content.length < 4) {
+    showToast('再多写几个字，让我读得懂一点点');
+    bodyEl.focus();
+    return;
+  }
+  if (!currentDraftId) currentDraftId = makeId();
+  var letter = {
+    id: currentDraftId,
+    title: titleEl.value.trim(),
+    content: content,
+    mood: chosenMood || 'foggy',
+    ts: Date.now(),
+    status: 'sent'
+  };
+  upsertLetter(letter);
+  clearDraft();
+  location.href = 'reply.html?id=' + encodeURIComponent(letter.id);
+});
+
+/* --- 快捷键：Ctrl / Cmd + Enter 投递 --- */
+bodyEl.addEventListener('keydown', function (e) {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    document.getElementById('sendBtn').click();
+  }
+});
+
+titleEl.addEventListener('input', scheduleDraft);
+bodyEl.addEventListener('input', function () { updateCount(); scheduleDraft(); });
+
+/* --- 初始化 --- */
+restoreDraft();
+updateCount();
+initReveal();
+</script>
+</body>
+</html>

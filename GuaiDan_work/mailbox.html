@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>我的信箱 · 心邮局</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" />
+<link rel="stylesheet" href="style.css" />
+<style>
+/* ============ 信箱页 ============ */
+.page-head{padding:52px 0 30px;text-align:center;}
+.page-head h1{font-size:44px;letter-spacing:2px;margin:14px 0 12px;}
+.page-head h1 .hl{position:relative;display:inline-block;}
+.page-head h1 .hl::after{
+  content:"";position:absolute;left:-6px;right:-6px;bottom:4px;height:14px;
+  background:var(--lav);z-index:-1;transform:rotate(-1deg);
+  border-radius:12px 18px 10px 16px/16px 10px 18px 12px;
+}
+.page-head p{font-size:15px;color:var(--ink-soft);}
+
+/* 统计条 */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:26px;}
+.stat{
+  border:2.4px solid var(--ink);border-radius:var(--r3);background:#fff;
+  box-shadow:var(--sh);padding:20px 22px;
+}
+.stat b{
+  font-family:"Noto Sans SC","ZCOOL KuaiLe",sans-serif;font-weight:700;font-size:29px;letter-spacing:1px;
+  display:block;line-height:1.2;
+}
+.stat span{font-size:12.5px;color:var(--ink-soft);}
+.stat.mint{background:var(--mint);}
+.stat.butter{background:var(--butter);}
+.stat.pink{background:var(--pink);}
+
+/* 筛选 */
+.filters{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:22px;}
+.filters .chips{gap:8px;}
+.chip{padding:6px 14px;font-size:13.5px;}
+
+/* 信件列表 */
+.letters{display:grid;gap:18px;}
+.letter-item{
+  border:2.4px solid var(--ink);border-radius:var(--r1);background:#fff;
+  box-shadow:var(--sh);padding:24px 26px 20px;position:relative;
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.letter-item:nth-child(2n){border-radius:var(--r2);}
+.letter-item:nth-child(3n){border-radius:var(--r3);}
+.letter-item:hover{transform:translateY(-4px) rotate(-.35deg);box-shadow:var(--sh-big);}
+.li-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;}
+.li-title{display:flex;align-items:center;gap:11px;flex-wrap:wrap;}
+.li-title i{width:11px;height:11px;border-radius:50%;display:block;flex:0 0 auto;}
+.li-title h3{font-size:19px;}
+.li-time{font-size:12.5px;color:var(--ink-ghost);letter-spacing:.5px;white-space:nowrap;}
+.li-body{
+  margin-top:12px;font-size:14.5px;line-height:2;color:#4B453D;white-space:pre-wrap;word-break:break-word;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.li-body.open{-webkit-line-clamp:unset;display:block;}
+.li-foot{margin-top:14px;padding-top:12px;border-top:2px dashed rgba(63,58,52,.16);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.li-acts{display:flex;gap:16px;flex-wrap:wrap;align-items:center;}
+.link-btn{
+  background:none;border:0;font-size:13px;color:var(--ink-soft);
+  border-bottom:2px dashed rgba(63,58,52,.3);padding:2px 1px;transition:.15s;
+}
+.link-btn:hover{color:var(--ink);border-bottom-color:var(--ink);}
+.link-btn.danger:hover{color:#B4472F;border-bottom-color:#B4472F;}
+
+/* 分组标题 */
+.group-head{
+  display:flex;align-items:center;gap:12px;margin:26px 0 14px;
+}
+.group-head h2{font-size:20px;letter-spacing:1px;}
+.group-head .num{
+  font-family:"ZCOOL KuaiLe",sans-serif;font-size:13px;color:var(--ink-soft);
+  border:1.8px dashed rgba(63,58,52,.35);border-radius:999px;padding:1px 10px;
+}
+.group-head .line{flex:1;height:2px;background-image:linear-gradient(90deg,rgba(63,58,52,.22) 0 7px,transparent 7px 14px);background-size:14px 2px;}
+.badge{
+  font-size:11.5px;letter-spacing:1px;border-radius:999px;padding:2px 10px;
+  border:1.6px solid rgba(63,58,52,.3);background:#fff;color:var(--ink-soft);
+}
+.badge.draft{background:var(--butter);}
+.badge.sent{background:var(--mint);}
+
+/* 空状态 */
+.empty{
+  border:2.4px dashed rgba(63,58,52,.45);border-radius:var(--r2);
+  background:var(--paper-2);padding:56px 28px;text-align:center;
+}
+.empty svg{width:170px;margin:0 auto 18px;}
+.empty h3{font-size:23px;margin-bottom:10px;}
+.empty p{font-size:14px;color:var(--ink-soft);margin-bottom:24px;line-height:1.95;}
+
+/* 底部提示 */
+.tip-strip{
+  margin-top:28px;border:2px dashed rgba(63,58,52,.35);border-radius:var(--r3);
+  background:rgba(255,255,255,.6);padding:18px 22px;
+  display:flex;align-items:flex-start;gap:12px;
+}
+.tip-strip svg{width:22px;height:22px;flex:0 0 auto;margin-top:4px;}
+.tip-strip p{font-size:13px;color:var(--ink-soft);line-height:1.95;}
+.tip-strip b{font-weight:500;color:var(--ink);}
+
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);
+  background:var(--ink);color:#FFF9EE;font-size:14px;
+  padding:11px 22px;border-radius:999px;opacity:0;pointer-events:none;
+  transition:.28s;z-index:120;box-shadow:0 10px 24px rgba(63,58,52,.25);
+}
+.toast.on{opacity:1;transform:translate(-50%,0);}
+
+@media (max-width:900px){
+  .stats{grid-template-columns:1fr;}
+  .page-head h1{font-size:33px;}
+}
+</style>
+</head>
+<body>
+<div class="paper-grain" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="index.html" aria-label="心邮局 首页">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M5 16c0-4 2-6 6-6h26c4 0 6 2 6 6v18c0 4-2 6-6 6H11c-4 0-6-2-6-6Z" fill="#F9DCD6" stroke="#3F3A34" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M6 17l18 12 18-12" stroke="#3F3A34" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M24 4c-2.4-3.2-8-2.6-8 1.4 0 3.2 4.6 5.8 8 7.8 3.4-2 8-4.6 8-7.8 0-4-5.6-4.6-8-1.4Z" fill="#F2C3BA" stroke="#3F3A34" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      <span class="logo-txt"><strong>心邮局</strong><em>AI 情绪邮箱</em></span>
+    </a>
+    <nav class="menu" aria-label="导航">
+      <a href="index.html">首页</a>
+      <a href="write.html">写一封信</a>
+      <a href="mailbox.html" class="on">我的信箱</a>
+      <a href="index.html#safety">安全守护</a>
+    </nav>
+    <a class="btn btn-fill btn-sm" href="write.html"><span>写一封新信</span></a>
+  </div>
+</header>
+
+<div class="page-head">
+  <span class="pill"><i></i><span>只有这台设备能看到</span></span>
+  <h1>我的<span class="hl">小小信箱</span></h1>
+  <p>你写过的每一封信都躺在这里。想重读就点开，不想留了就删掉。</p>
+</div>
+
+<main class="wrap">
+  <div class="stats" id="stats"></div>
+
+  <div class="filters">
+    <div class="chips" id="filters"></div>
+    <span class="hint-text" id="countHint"></span>
+  </div>
+
+  <div class="letters" id="letters"></div>
+
+  <div class="tip-strip">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="4" fill="#D5EBDE" stroke="#3F3A34" stroke-width="1.8"/><path d="M8 10V8a4 4 0 0 1 8 0v2" stroke="#3F3A34" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <p><b>关于这份信箱：</b>信件保存在浏览器的本地存储里，不会上传到服务器；换设备、换浏览器、清理浏览器数据都会看不到。如果你希望长期留存，建议截图或者把文字复制到自己的笔记里。</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot-line">
+    <span>心邮局 · 青少年 AI 情绪邮箱 · 校园公益设计概念</span>
+    <span class="deco">
+      <svg width="26" height="18" viewBox="0 0 26 18" fill="none" aria-hidden="true"><path d="M2 12c4-6 8-6 12 0s8 6 10 0" stroke="#B9B1A4" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>需要真人帮助：12356 / 12355</span>
+    </span>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="store.js"></script>
+<script>
+/* ===================== 信箱页逻辑 ===================== */
+var lettersEl = document.getElementById('letters');
+var statsEl   = document.getElementById('stats');
+var filtersEl = document.getElementById('filters');
+var countHint = document.getElementById('countHint');
+var toastEl   = document.getElementById('toast');
+var currentFilter = 'all';
+
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('on');
+  setTimeout(function(){ toastEl.classList.remove('on'); }, 2100);
+}
+
+/* 统计 */
+function renderStats(all){
+  var drafts = all.filter(function(l){ return l.status === 'draft'; }).length;
+  var sent   = all.length - drafts;
+  var counts = {}, topKey = '', topNum = 0;
+  all.forEach(function(l){ counts[l.mood] = (counts[l.mood] || 0) + 1; });
+  for (var k in counts) { if (counts[k] > topNum) { topNum = counts[k]; topKey = k; } }
+
+  statsEl.innerHTML = '' +
+    '<div class="stat butter"><b>' + drafts + '</b><span>封草稿，还没投递</span></div>' +
+    '<div class="stat mint"><b>' + sent + '</b><span>封已经投递出去</span></div>' +
+    '<div class="stat pink"><b style="font-size:24px;line-height:1.6;">' +
+      esc(topKey ? moodOf(topKey).name : '—') + '</b><span>最常出现的天气</span></div>';
+}
+
+/* 筛选 */
+function renderFilters(all){
+  var used = {};
+  all.forEach(function(l){ used[l.mood] = true; });
+  var html = '<button class="chip' + (currentFilter === 'all' ? ' on' : '') + '" data-k="all" style="--chip-c:#E8E2D8"><i></i><span>全部 ' + all.length + '</span></button>';
+  for (var k in MOODS) {
+    if (!used[k]) continue;
+    var m = MOODS[k];
+    html += '<button class="chip' + (currentFilter === k ? ' on' : '') + '" data-k="' + k + '" style="--chip-c:' + m.color + '"><i></i><span>' + m.name + '</span></button>';
+  }
+  filtersEl.innerHTML = html;
+  var btns = filtersEl.querySelectorAll('.chip');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener('click', function(){
+      currentFilter = this.getAttribute('data-k');
+      renderPage();
+    });
+  }
+}
+
+/* 单张信件卡 */
+function itemHTML(l, idx){
+  var m = moodOf(l.mood);
+  var isDraft = l.status === 'draft';
+  var title = l.title ? l.title : (isDraft ? '没写完的信' : '没有起名字的信');
+  var preview = l.content ? l.content : '（这封草稿还没有正文）';
+
+  var h = '';
+  h += '<article class="letter-item" data-id="' + esc(l.id) + '">';
+  h += '  <div class="li-head">';
+  h += '    <div class="li-title">';
+  h += '      <i style="background:' + m.color + ';border:2px solid #3F3A34"></i>';
+  h += '      <h3>' + esc(title) + '</h3>';
+  h += '      <span class="tag"><b>' + esc(m.name) + '</b></span>';
+  h += '      <span class="badge ' + (isDraft ? 'draft' : 'sent') + '">' + (isDraft ? '草稿' : '已投递') + '</span>';
+  h += '    </div>';
+  h += '    <span class="li-time">' + esc(fmtTime(l.ts)) + ' · ' + esc(timeAgo(l.ts)) + '</span>';
+  h += '  </div>';
+  h += '  <div class="li-body" id="body-' + idx + '">' + esc(preview) + '</div>';
+  h += '  <div class="li-foot">';
+  h += '    <div class="li-acts">';
+  h += '      <button class="link-btn" data-act="toggle" data-idx="' + idx + '">展开全文</button>';
+  if (isDraft) {
+    h += '      <a class="link-btn" href="write.html?draft=' + encodeURIComponent(l.id) + '">继续写这封</a>';
+  } else {
+    h += '      <a class="link-btn" href="reply.html?id=' + encodeURIComponent(l.id) + '">再看一次回信</a>';
+  }
+  h += '    </div>';
+  h += '    <div class="li-acts">';
+  h += '      <button class="link-btn danger" data-act="del" data-id="' + esc(l.id) + '">删除</button>';
+  h += '    </div>';
+  h += '  </div>';
+  h += '</article>';
+  return h;
+}
+
+/* 列表 */
+function renderList(all){
+  var list = currentFilter === 'all' ? all : all.filter(function(l){ return l.mood === currentFilter; });
+  countHint.textContent = list.length ? '当前显示 ' + list.length + ' 封' : '';
+
+  if (!all.length) {
+    lettersEl.innerHTML = '' +
+      '<div class="empty">' +
+        '<svg viewBox="0 0 220 160" fill="none" aria-hidden="true">' +
+          '<path d="M46 70c0-7 5-12 12-12h104c7 0 12 5 12 12v56c0 7-5 12-12 12H58c-7 0-12-5-12-12Z" fill="#FBE3DC" stroke="#3F3A34" stroke-width="3" stroke-linejoin="round"/>' +
+          '<path d="M48 68 110 112 172 66" stroke="#3F3A34" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<path d="M56 138 96 108M166 136 128 108" stroke="#3F3A34" stroke-width="2.6" stroke-linecap="round"/>' +
+          '<path d="M110 24c-4-6-16-5-16 3 0 6 9 12 16 16 7-4 16-10 16-16 0-8-12-9-16-3Z" fill="#F2C3BA" stroke="#3F3A34" stroke-width="2.6"/>' +
+          '<path d="M182 40l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4Z" fill="#FBEFC8" stroke="#3F3A34" stroke-width="2"/>' +
+        '</svg>' +
+        '<h3>信箱还是空的</h3>' +
+        '<p>屋子里很安静，灯给你留着。<br>写第一封信吧，写一句也可以。</p>' +
+        '<a class="btn btn-fill" href="write.html"><span>去写第一封信</span></a>' +
+      '</div>';
+    return;
+  }
+
+  if (!list.length) {
+    lettersEl.innerHTML = '<div class="empty"><h3>这种天气的信还没有</h3><p>换个筛选看看，或者去写一封。</p><a class="btn btn-ghost" href="write.html"><span>写一封</span></a></div>';
+    return;
+  }
+
+  var drafts = list.filter(function(l){ return l.status === 'draft'; });
+  var sents  = list.filter(function(l){ return l.status !== 'draft'; });
+
+  var html = '', idx = 0;
+
+  if (drafts.length) {
+    html += '<div class="group-head"><h2>草稿</h2><span class="num">' + drafts.length + ' 封</span><span class="line"></span></div>';
+    drafts.forEach(function(l){ html += itemHTML(l, idx++); });
+  }
+  if (sents.length) {
+    html += '<div class="group-head"><h2>已投递</h2><span class="num">' + sents.length + ' 封</span><span class="line"></span></div>';
+    sents.forEach(function(l){ html += itemHTML(l, idx++); });
+  }
+
+  lettersEl.innerHTML = html;
+
+  lettersEl.querySelectorAll('[data-act="toggle"]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var i = this.getAttribute('data-idx');
+      var body = document.getElementById('body-' + i);
+      var open = body.classList.toggle('open');
+      this.textContent = open ? '收起' : '展开全文';
+    });
+  });
+  lettersEl.querySelectorAll('[data-act="del"]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var id = this.getAttribute('data-id');
+      if (!confirm('删掉这封信？删除后无法恢复。')) return;
+      deleteLetter(id);
+      showToast('已经删掉了');
+      renderPage();
+    });
+  });
+}
+
+function renderPage(){
+  var all = getLetters();
+  renderStats(all);
+  renderFilters(all);
+  renderList(all);
+}
+
+renderPage();
+initReveal();
+</script>
+</body>
+</html>

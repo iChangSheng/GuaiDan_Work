@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>心邮局 · 青少年 AI 情绪邮箱</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn" />
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" />
+<style>
+/* ===================== 基础变量 ===================== */
+:root{
+  --ink:#3F3A34;
+  --ink-soft:#6E665C;
+  --paper:#FDF9F1;
+  --paper-2:#FFFDF7;
+  --pink:#F9DCD6;
+  --pink-deep:#F2C3BA;
+  --mint:#D5EBDE;
+  --mint-deep:#B6DDC6;
+  --butter:#FBEFC8;
+  --butter-deep:#F4DFA1;
+  --lav:#E6DFF6;
+  --lav-deep:#CFC2EC;
+  --sky:#D9EAF7;
+  --sky-deep:#B9D9EF;
+  --sh:6px 8px 0 rgba(63,58,52,.09);
+  --sh-big:10px 14px 0 rgba(63,58,52,.10);
+  --r1:26px 30px 24px 32px / 30px 24px 32px 26px;
+  --r2:34px 26px 32px 28px / 26px 34px 26px 32px;
+  --r3:22px 26px 20px 26px / 26px 20px 26px 22px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--ink);
+  background:var(--paper);
+  font-weight:400;
+  line-height:1.9;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-weight:400;margin:0;line-height:1.4;letter-spacing:.5px;}
+p{margin:0;}
+a{color:inherit;text-decoration:none;}
+ul{margin:0;padding:0;list-style:none;}
+button{font-family:inherit;color:inherit;cursor:pointer;}
+
+/* 纸张噪点 */
+.paper-grain{
+  position:fixed;inset:0;pointer-events:none;z-index:99;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 36px;}
+
+/* ===================== 导航 ===================== */
+.nav{
+  position:sticky;top:0;z-index:80;
+  background:rgba(253,249,241,.88);
+  backdrop-filter:blur(10px);
+  border-bottom:2px dashed rgba(63,58,52,.14);
+}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:28px;height:82px;}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo svg{width:46px;height:46px;flex:0 0 auto;}
+.logo-txt{display:flex;flex-direction:column;line-height:1.25;}
+.logo-txt strong{font-family:"ZCOOL KuaiLe",sans-serif;font-size:22px;letter-spacing:2px;}
+.logo-txt em{font-style:normal;font-size:11px;color:var(--ink-soft);letter-spacing:1.6px;}
+.menu{display:flex;align-items:center;gap:6px;}
+.menu a{
+  font-size:14.5px;padding:9px 15px;border-radius:16px 18px 15px 17px/17px 15px 18px 16px;
+  color:var(--ink-soft);transition:.18s;
+}
+.menu a:hover{background:#fff;color:var(--ink);box-shadow:3px 4px 0 rgba(63,58,52,.07);}
+.btn{
+  display:inline-flex;align-items:center;gap:9px;
+  border:2.4px solid var(--ink);
+  border-radius:18px 22px 17px 21px/21px 17px 22px 18px;
+  padding:12px 24px;background:#fff;font-size:15px;
+  box-shadow:4px 5px 0 rgba(63,58,52,.14);
+  transition:transform .16s ease, box-shadow .16s ease, background .16s;
+}
+.btn:hover{transform:translate(-1px,-2px) rotate(-.5deg);box-shadow:6px 8px 0 rgba(63,58,52,.16);}
+.btn:active{transform:translate(2px,3px);box-shadow:1px 2px 0 rgba(63,58,52,.16);}
+.btn-fill{background:var(--pink);}
+.btn-fill:hover{background:#FCE4DE;}
+.btn-ghost{background:transparent;box-shadow:none;border-style:dashed;}
+.btn-ghost:hover{background:#fff;}
+
+/* ===================== Banner ===================== */
+.hero{padding:56px 0 40px;}
+.hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:48px;align-items:center;}
+.pill{
+  display:inline-flex;align-items:center;gap:8px;
+  border:2px dashed rgba(63,58,52,.45);
+  border-radius:999px;padding:6px 16px;font-size:13px;color:var(--ink-soft);
+  background:#fff;
+}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--mint-deep);display:block;}
+.hero h1{
+  font-size:58px;line-height:1.28;margin:22px 0 20px;letter-spacing:2px;
+}
+.hero h1 .hl{
+  position:relative;display:inline-block;
+}
+.hero h1 .hl::after{
+  content:"";position:absolute;left:-4px;right:-4px;bottom:6px;height:16px;
+  background:var(--butter);z-index:-1;border-radius:12px 18px 10px 16px/16px 10px 18px 12px;
+  transform:rotate(-1.2deg);
+}
+.hero .lead{font-size:16.5px;color:var(--ink-soft);max-width:520px;line-height:2;}
+.hero-cta{display:flex;align-items:center;gap:16px;margin:32px 0 26px;flex-wrap:wrap;}
+.hero-note{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);}
+.hero-note span{display:inline-flex;align-items:center;gap:6px;}
+.hero-note svg{width:15px;height:12px;flex:0 0 auto;}
+.hero-art{width:100%;max-width:560px;margin-left:auto;display:block;}
+.float-a{animation:floatA 7s ease-in-out infinite;}
+.float-b{animation:floatB 9s ease-in-out infinite;}
+@keyframes floatA{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes floatB{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.float-a,.float-b{animation:none;}}
+
+/* ===================== 通用区块 ===================== */
+section{padding:74px 0;}
+.sec-head{max-width:640px;margin:0 auto 46px;text-align:center;}
+.sec-kicker{
+  display:inline-block;font-size:12.5px;letter-spacing:3px;color:var(--ink-soft);
+  margin-bottom:14px;
+}
+.sec-head h2{font-size:36px;letter-spacing:2px;}
+.sec-head p{color:var(--ink-soft);font-size:15px;margin-top:14px;line-height:2;}
+
+/* ===================== 心情气象 ===================== */
+.mood-wrap{padding:0 0 10px;}
+.mood-card{
+  border:2.4px solid var(--ink);background:var(--paper-2);
+  border-radius:var(--r2);box-shadow:var(--sh-big);
+  padding:34px 38px;display:grid;grid-template-columns:1fr 1fr;gap:38px;align-items:center;
+}
+.mood-left h3{font-size:24px;margin-bottom:10px;}
+.mood-left p{font-size:14.5px;color:var(--ink-soft);line-height:1.95;max-width:380px;}
+.mood-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;
+  border:2px solid var(--ink);background:#fff;border-radius:16px 18px 15px 19px/19px 15px 18px 16px;
+  padding:8px 15px;font-size:14px;transition:.15s;box-shadow:3px 3px 0 rgba(63,58,52,.10);
+}
+.chip i{width:9px;height:9px;border-radius:50%;display:block;background:var(--chip-c,#ddd);}
+.chip:hover{transform:translateY(-2px) rotate(-1deg);}
+.chip.on{background:var(--chip-c);box-shadow:1px 2px 0 rgba(63,58,52,.16);transform:translate(2px,2px);}
+.mood-out{
+  border:2px dashed rgba(63,58,52,.42);border-radius:var(--r3);
+  background:#fff;padding:26px 28px;min-height:186px;
+  display:flex;flex-direction:column;justify-content:center;gap:10px;
+}
+.mood-out .tag{font-size:12px;letter-spacing:2px;color:var(--ink-soft);}
+.mood-out .quote{font-family:"ZCOOL KuaiLe",sans-serif;font-size:19px;line-height:1.85;}
+.mood-out .sub{font-size:13.5px;color:var(--ink-soft);}
+
+/* ===================== 功能卡片 ===================== */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;}
+.card{
+  border:2.4px solid var(--ink);border-radius:var(--r1);
+  background:#fff;padding:28px 26px 26px;box-shadow:var(--sh);
+  transition:transform .2s ease, box-shadow .2s ease;
+  position:relative;overflow:hidden;
+}
+.card:nth-child(2n){border-radius:var(--r2);}
+.card:nth-child(3n){border-radius:var(--r3);}
+.card:hover{transform:translateY(-7px) rotate(-.7deg);box-shadow:var(--sh-big);}
+.card .ico{
+  width:64px;height:64px;border-radius:20px 24px 18px 22px/22px 18px 24px 20px;
+  display:flex;align-items:center;justify-content:center;background:var(--cbg);
+  border:2px dashed rgba(63,58,52,.35);margin-bottom:18px;
+}
+.card .ico svg{width:42px;height:42px;}
+.card h4{font-size:20px;margin-bottom:10px;}
+.card p{font-size:14px;color:var(--ink-soft);line-height:1.95;}
+.card .no{
+  position:absolute;right:20px;top:14px;font-family:"ZCOOL KuaiLe",sans-serif;
+  font-size:30px;color:rgba(63,58,52,.10);
+}
+
+/* ===================== 三步 ===================== */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;position:relative;}
+.step{padding:0 6px;}
+.step-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.step-no{
+  width:44px;height:44px;flex:0 0 auto;border:2.4px solid var(--ink);border-radius:50% 46% 50% 48%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:"ZCOOL KuaiLe",sans-serif;font-size:18px;background:var(--sbg);
+  box-shadow:3px 3px 0 rgba(63,58,52,.12);
+}
+.step h4{font-size:20px;}
+.step p{font-size:14px;color:var(--ink-soft);line-height:1.95;padding-left:6px;}
+.step .dashline{height:2px;margin-top:22px;background-image:linear-gradient(90deg,rgba(63,58,52,.35) 0 8px,transparent 8px 16px);background-size:16px 2px;}
+
+/* ===================== 回信体验 ===================== */
+.letter-sec{
+  background:#F8F4FD;
+  border-top:2px dashed rgba(63,58,52,.14);
+  border-bottom:2px dashed rgba(63,58,52,.14);
+}
+.letter-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:30px;align-items:start;}
+.letter-paper{
+  border:2.4px solid var(--ink);border-radius:var(--r1);background:#fff;
+  box-shadow:var(--sh-big);padding:30px 30px 28px;position:relative;
+}
+.tape{
+  position:absolute;width:104px;height:26px;background:rgba(249,220,214,.75);
+  border:1.6px dashed rgba(63,58,52,.25);border-radius:4px;
+  top:-14px;left:38px;transform:rotate(-4deg);
+}
+.letter-paper .to{font-size:12.5px;letter-spacing:2px;color:var(--ink-soft);margin-bottom:14px;}
+.letter-paper .line{font-size:15px;line-height:2.05;}
+.letter-paper .sign{margin-top:18px;font-size:13px;color:var(--ink-soft);text-align:right;}
+.reply-card{
+  border:2.4px solid var(--ink);border-radius:var(--r2);background:var(--paper-2);
+  box-shadow:var(--sh);padding:26px 28px 28px;
+}
+.reply-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+.reply-head .who{display:flex;align-items:center;gap:10px;}
+.reply-head .who svg{width:40px;height:40px;}
+.reply-head .who strong{font-family:"ZCOOL KuaiLe",sans-serif;font-size:17px;font-weight:400;letter-spacing:1px;}
+.reply-head .who em{font-style:normal;font-size:12px;color:var(--ink-soft);display:block;line-height:1.4;}
+.tabs{display:flex;gap:8px;}
+.tab{
+  border:2px solid var(--ink);background:#fff;border-radius:14px 16px 13px 17px/17px 13px 16px 14px;
+  padding:5px 13px;font-size:13px;transition:.15s;
+}
+.tab.on{background:var(--mint);box-shadow:2px 2px 0 rgba(63,58,52,.14);}
+.reply-body p{font-size:14.6px;line-height:2.05;margin-bottom:12px;}
+.reply-body p:last-child{margin-bottom:0;}
+.reply-foot{margin-top:18px;padding-top:16px;border-top:2px dashed rgba(63,58,52,.22);display:flex;gap:10px;flex-wrap:wrap;}
+.tag-pill{
+  display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft);
+  border:1.6px solid rgba(63,58,52,.28);border-radius:999px;padding:3px 12px;background:#fff;
+}
+
+/* ===================== 安全守护 ===================== */
+.safety-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:start;}
+.panel{
+  border:2.4px solid var(--ink);border-radius:var(--r1);background:#fff;box-shadow:var(--sh);
+  padding:32px 32px 30px;
+}
+.panel h3{font-size:23px;margin-bottom:6px;}
+.panel .hint{font-size:13.5px;color:var(--ink-soft);margin-bottom:22px;display:block;}
+.plist li{display:flex;gap:13px;padding:11px 0;border-bottom:1.8px dashed rgba(63,58,52,.16);}
+.plist li:last-child{border-bottom:0;}
+.plist svg{width:22px;height:22px;flex:0 0 auto;margin-top:5px;}
+.plist b{display:block;font-weight:500;font-size:15px;font-family:"Noto Sans SC",sans-serif;}
+.plist span{font-size:13.5px;color:var(--ink-soft);line-height:1.9;}
+.hotline{background:var(--butter);}
+.hotline .tel{
+  display:flex;align-items:baseline;gap:10px;padding:13px 0;border-bottom:2px dashed rgba(63,58,52,.22);
+}
+.hotline .tel:last-of-type{border-bottom:0;}
+.hotline .tel span{font-size:14px;color:var(--ink-soft);}
+.hotline .tel strong{font-family:"ZCOOL KuaiLe",sans-serif;font-size:26px;letter-spacing:2px;}
+.safety-note{
+  margin-top:18px;font-size:12.5px;color:var(--ink-soft);line-height:1.9;
+  border:1.6px dashed rgba(63,58,52,.35);border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.6);
+}
+.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;font-size:13px;color:var(--ink-soft);}
+.flow i{width:26px;height:2px;background-image:linear-gradient(90deg,rgba(63,58,52,.4) 0 5px,transparent 5px 10px);background-size:10px 2px;display:block;}
+
+/* ===================== 关于 ===================== */
+.about-wrap{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center;}
+.about-wrap h2{font-size:34px;line-height:1.5;margin-bottom:18px;}
+.about-wrap p{font-size:15px;color:var(--ink-soft);line-height:2.05;margin-bottom:14px;}
+.about-points{display:grid;gap:12px;margin-top:22px;}
+.about-points li{display:flex;gap:10px;font-size:14.5px;}
+.about-points strong{font-weight:500;}
+.about-art{width:100%;max-width:460px;}
+
+
+/* ===================== 首页直接写信 ===================== */
+.w-title{
+  width:100%;border:0;border-bottom:2px dashed rgba(63,58,52,.35);
+  background:transparent;padding:4px 2px 10px;outline:none;
+  font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-size:21px;letter-spacing:1px;color:var(--ink);
+}
+.w-title::placeholder{color:#C6BFB3;font-family:"Noto Sans SC",sans-serif;font-size:15px;letter-spacing:0;}
+.w-body{
+  width:100%;border:0;background:transparent;resize:vertical;outline:none;
+  min-height:236px;margin-top:14px;padding:0;
+  font-family:inherit;font-size:15px;line-height:2.05;color:var(--ink);
+  background-image:repeating-linear-gradient(180deg,transparent 0 30px,rgba(63,58,52,.10) 30px 31px);
+  background-position:0 10px;
+}
+.w-body::placeholder{color:#C6BFB3;}
+.w-chips{
+  display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:16px;
+  border-top:2px dashed rgba(63,58,52,.18);
+}
+.w-chips .chip{padding:6px 13px;font-size:13px;}
+.w-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:16px;}
+.w-count{font-size:12.5px;color:#9C9386;letter-spacing:.5px;}
+.w-acts{display:flex;gap:10px;flex-wrap:wrap;}
+.w-tip{margin-top:14px;font-size:12.5px;color:#9C9386;line-height:1.9;}
+.w-tip a{border-bottom:2px dashed rgba(63,58,52,.32);}
+.w-tip a:hover{color:var(--ink);}
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);
+  background:var(--ink);color:#FFF9EE;font-size:14px;
+  padding:11px 22px;border-radius:999px;opacity:0;pointer-events:none;
+  transition:.28s;z-index:120;box-shadow:0 10px 24px rgba(63,58,52,.25);
+}
+.toast.on{opacity:1;transform:translate(-50%,0);}
+
+/* ===================== 底部 ===================== */
+footer{
+  border-top:2.4px dashed rgba(63,58,52,.25);
+  background:var(--paper-2);
+  padding:56px 0 26px;margin-top:20px;
+}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:36px;}
+.foot-brand .logo{margin-bottom:14px;}
+.foot-brand p{font-size:13.5px;color:var(--ink-soft);line-height:1.95;max-width:290px;}
+.foot-col h5{
+  font-family:"ZCOOL KuaiLe",sans-serif;font-weight:400;font-size:15px;letter-spacing:1px;
+  margin:0 0 14px;
+}
+.foot-col li{margin-bottom:9px;}
+.foot-col a,.foot-col span{font-size:13.5px;color:var(--ink-soft);}
+.foot-col a:hover{color:var(--ink);border-bottom:2px dashed rgba(63,58,52,.35);}
+.foot-bottom{
+  margin-top:40px;padding-top:20px;border-top:1.8px dashed rgba(63,58,52,.18);
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  font-size:12.5px;color:var(--ink-soft);
+}
+.foot-bottom .deco{display:flex;gap:8px;align-items:center;}
+
+/* 揭示动画 */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease;}
+.reveal.in{opacity:1;transform:none;}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;}}
+
+/* ===================== 响应式 ===================== */
+@media (max-width:1080px){
+  .hero h1{font-size:46px;}
+  .cards{grid-template-columns:repeat(2,1fr);}
+  .foot-grid{grid-template-columns:1fr 1fr;}
+}
+@media (max-width:860px){
+  .menu{display:none;}
+  .hero-grid,.mood-card,.letter-grid,.safety-grid,.about-wrap{grid-template-columns:1fr;}
+  .hero h1{font-size:38px;}
+  .hero-art{max-width:420px;margin:10px auto 0;}
+  .cards,.steps{grid-template-columns:1fr;}
+  .wrap{padding:0 22px;}
+  section{padding:56px 0;}
+  .sec-head h2{font-size:28px;}
+}
+</style>
+</head>
+<body>
+<div class="paper-grain" aria-hidden="true"></div>
+
+<!-- ===================== 导航栏 ===================== -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top" aria-label="心邮局 首页">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M5 16c0-4 2-6 6-6h26c4 0 6 2 6 6v18c0 4-2 6-6 6H11c-4 0-6-2-6-6Z" fill="#F9DCD6" stroke="#3F3A34" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M6 17l18 12 18-12" stroke="#3F3A34" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M24 4c-2.4-3.2-8-2.6-8 1.4 0 3.2 4.6 5.8 8 7.8 3.4-2 8-4.6 8-7.8 0-4-5.6-4.6-8-1.4Z" fill="#F2C3BA" stroke="#3F3A34" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      <span class="logo-txt"><strong>心邮局</strong><em>AI 情绪邮箱</em></span>
+    </a>
+    <nav class="menu" aria-label="导航">
+      <a href="#top">首页</a>
+      <a href="#features">功能</a>
+      <a href="#mood">心情气象</a>
+      <a href="#letter">读一封信</a>
+      <a href="mailbox.html">我的信箱</a>
+      <a href="#safety">安全守护</a>
+      <a href="#about">关于</a>
+    </nav>
+    <a class="btn btn-fill" href="write.html"><span>写一封小信</span>
+      <svg width="17" height="12" viewBox="0 0 20 12" fill="none" aria-hidden="true">
+        <path d="M1 6h16M12 1.5 17 6l-5 4.5" stroke="#3F3A34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </div>
+</header>
+
+<!-- ===================== Banner ===================== -->
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="pill"><i></i><span>AI 情绪邮箱 · 面向 12–18 岁</span></span>
+      <h1>把心事折成<br><span class="hl">一封小小的信</span></h1>
+      <p class="lead">有些话，不想说给爸妈听，也不想被同学看见。<br>
+      那就写给它——一个会认真读完、温柔回应的 AI 信箱。<br>不评判、不说教、随时可以收回。</p>
+      <div class="hero-cta">
+        <a class="btn btn-fill" href="write.html"><span>写下今天的心情</span></a>
+        <a class="btn btn-ghost" href="#letter"><span>先看看它怎么回</span></a>
+      </div>
+      <div class="hero-note">
+        <span>
+          <svg viewBox="0 0 16 14" fill="none" aria-hidden="true"><path d="M1 7.6 5.6 12 15 2.4" stroke="#6E665C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          匿名可用
+        </span>
+        <span>
+          <svg viewBox="0 0 16 14" fill="none" aria-hidden="true"><path d="M1 7.6 5.6 12 15 2.4" stroke="#6E665C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          信件只有你和它知道
+        </span>
+        <span>
+          <svg viewBox="0 0 16 14" fill="none" aria-hidden="true"><path d="M1 7.6 5.6 12 15 2.4" stroke="#6E665C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          危险时刻有人接住
+        </span>
+      </div>
+    </div>
+
+    <!-- 手绘 banner 插画 -->
+    <svg class="hero-art" viewBox="0 0 560 470" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <filter id="wob" x="-12%" y="-12%" width="126%" height="126%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="3" seed="9" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+      </defs>
+      <g filter="url(#wob)" stroke="#3F3A34" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <!-- 背景色块 -->
+        <path d="M284 26c92 0 168 28 204 88s22 138-10 194-100 96-184 100-138-26-172-82S74 192 108 128 192 26 284 26Z" fill="#F1ECFA" stroke="none"/>
+        <path d="M300 66c60 0 112 18 138 58s14 92-6 128-68 62-124 64-94-18-116-54-24-92 0-136 62-60 108-60Z" fill="#FBFAFE" stroke="none"/>
+
+        <!-- 云 -->
+        <g class="float-a">
+          <path d="M74 118c-13 0-22-9-22-20s9-20 21-20c1-12 11-20 22-20s21 8 22 19c13 1 21 9 21 20s-10 21-22 21Z" fill="#FFFFFF"/>
+        </g>
+        <g class="float-b">
+          <path d="M470 74c-10 0-17-7-17-15s7-15 16-15c1-9 8-15 17-15s16 6 17 14c10 1 16 7 16 16s-8 15-17 15Z" fill="#D9EAF7"/>
+        </g>
+
+        <!-- 纸飞机 + 虚线轨迹 -->
+        <path d="M118 210c40-38 78-52 116-58" stroke-dasharray="2 9" stroke-width="2.4" stroke="#9C9386"/>
+        <g class="float-b">
+          <path d="M244 128 320 96 288 158 272 138Z" fill="#FBEFC8"/>
+          <path d="M288 158 272 138 320 96" fill="#F4DFA1"/>
+          <path d="M272 138 264 168 288 158" fill="#FFFFFF"/>
+        </g>
+
+        <!-- 信封后面的信纸 -->
+        <path d="M186 148h140l16 16v120H186Z" fill="#FFFDF7"/>
+        <path d="M206 184h104M206 208h92M206 232h64" stroke-width="2.2" stroke="#B9B1A4"/>
+        <path d="M258 160c-4-5-13-4-13 2 0 5 7 10 13 13 6-3 13-8 13-13 0-6-9-7-13-2Z" fill="#F2C3BA" stroke-width="2"/>
+
+        <!-- 大信封 -->
+        <path d="M136 258c-4-12 6-22 18-22h228c12 0 22 10 18 22l-14 116c-2 12-11 20-23 20H173c-12 0-21-8-23-20Z" fill="#FBE3DC"/>
+        <path d="M142 250 266 340 392 248 392 246 142 246Z" fill="#F7D2C9"/>
+        <path d="M152 394 236 324" stroke-width="2.2"/>
+        <path d="M380 394 296 324" stroke-width="2.2"/>
+        <path d="M268 300c-6-8-20-7-20 4 0 8 12 15 20 20 8-5 20-12 20-20 0-11-14-12-20-4Z" fill="#F2C3BA" stroke-width="2.2"/>
+
+        <!-- 小人 -->
+        <g class="float-a">
+          <path d="M424 300c0-24 16-40 38-40s38 16 38 40" fill="#D9EAF7"/>
+          <circle cx="462" cy="252" r="38" fill="#FFF7EC"/>
+          <path d="M424 250c-2-28 12-44 38-44s40 16 38 44c-8-14-20-20-38-20s-30 6-38 20Z" fill="#EFD8C0"/>
+          <circle cx="462" cy="200" r="12" fill="#EFD8C0"/>
+          <circle cx="450" cy="256" r="2.8" fill="#3F3A34" stroke="none"/>
+          <circle cx="474" cy="256" r="2.8" fill="#3F3A34" stroke="none"/>
+          <path d="M456 268c3 3 9 3 12 0" stroke-width="2.2"/>
+          <circle cx="440" cy="268" r="6" fill="#F9DCD6" stroke="none" opacity=".9"/>
+          <circle cx="484" cy="268" r="6" fill="#F9DCD6" stroke="none" opacity=".9"/>
+          <path d="M492 300c16 6 24 20 26 34" stroke-width="2.4"/>
+          <path d="M432 300c-16 6-24 20-26 34" stroke-width="2.4"/>
+          <g transform="rotate(-6 500 356)">
+            <path d="M478 336h44l-2 30h-44Z" fill="#FBEFC8"/>
+            <path d="M480 338l20 14 20-14" stroke-width="2"/>
+          </g>
+        </g>
+
+        <!-- 小植物 -->
+        <g>
+          <path d="M132 428c4-22 4-40 0-58" stroke-width="2.4"/>
+          <path d="M132 394c-14-2-20-10-20-20 12-2 20 4 20 20Z" fill="#D5EBDE"/>
+          <path d="M132 372c14-2 20-10 20-20-12-2-20 4-20 20Z" fill="#B6DDC6"/>
+        </g>
+        <g>
+          <path d="M376 434c-2-18-2-32 2-46" stroke-width="2.4"/>
+          <path d="M378 402c-12-2-18-9-18-18 11-1 18 4 18 18Z" fill="#B6DDC6"/>
+          <path d="M380 384c12-2 18-9 18-18-11-1-18 4-18 18Z" fill="#D5EBDE"/>
+        </g>
+
+        <!-- 星星与点缀 -->
+        <path d="M348 168l3.4 9.6 9.6 3.4-9.6 3.4-3.4 9.6-3.4-9.6-9.6-3.4 9.6-3.4Z" fill="#FBEFC8"/>
+        <path d="M104 300l2.6 7.4 7.4 2.6-7.4 2.6-2.6 7.4-2.6-7.4-7.4-2.6 7.4-2.6Z" fill="#E6DFF6"/>
+        <path d="M404 122l2.2 6.2 6.2 2.2-6.2 2.2-2.2 6.2-2.2-6.2-6.2-2.2 6.2-2.2Z" fill="#F2C3BA"/>
+        <path d="M212 90c0-1 1-2 2-2s2 1 2 2-1 2-2 2-2-1-2-2Z" fill="#3F3A34" stroke="none"/>
+        <path d="M508 214c0-1 1-2 2-2s2 1 2 2-1 2-2 2-2-1-2-2Z" fill="#3F3A34" stroke="none"/>
+        <path d="M92 356c8-6 16-6 22 0" stroke-width="2.2" stroke="#B9B1A4"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ===================== 功能卡片 ===================== -->
+<section id="features" style="padding-top:34px;">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-kicker">F E A T U R E S</span>
+      <h2>六件小事，陪你把情绪放好</h2>
+      <p>从"写下来"到"有人接住"，每一步都轻一点、慢一点，不催你开口。</p>
+    </div>
+
+    <div class="cards">
+      <!-- 1 -->
+      <article class="card reveal" style="--cbbg:#F9DCD6;">
+        <span class="no">01</span>
+        <div class="ico" style="background:#F9DCD6;">
+          <svg viewBox="0 0 56 56" fill="none" aria-hidden="true">
+            <path d="M8 18c0-4 2-6 6-6h28c4 0 6 2 6 6v22c0 4-2 6-6 6H14c-4 0-6-2-6-6Z" fill="#FFFDF7" stroke="#3F3A34" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M9 18l19 14 19-14" stroke="#3F3A34" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M36 12c-2-3-8-2-8 2 0 3 5 6 8 8 3-2 8-5 8-8 0-4-6-5-8-2Z" fill="#F2C3BA" stroke="#3F3A34" stroke-width="2"/>
+          </svg>
+        </div>
+        <h4>手写信箱 · 想说什么都行</h4>
+        <p>打字、语音、随手涂鸦，三种投递方式。写到一半写不下去也没关系，草稿会安静替你收好。</p>
+      </article>
+
+      <!-- 2 -->
+      <article class="card reveal">
+        <span class="no">02</span>
+        <div class="ico" style="background:#D5EBDE;">
+          <svg viewBox="0 0 56 56" fill="none" aria-hidden="true">
+            <path d="M8 16c0-4 2-6 6-6h20c4 0 6 2 6 6v14c0 4-2 6-6 6H24l-9 9v-9h-1c-4 0-6-2-6-6Z" fill="#FFFDF7" stroke="#3F3A34" stroke-width="2.4" stroke-linejoin="round"/>
+            <circle cx="18" cy="23" r="2.4" fill="#3F3A34"/>
+            <circle cx="26" cy="23" r="2.4" fill="#3F3A34"/>
+            <circle cx="34" cy="23" r="2.4" fill="#3F3A34"/>
+            <path d="M45 6l2.4 6.6 6.6 2.4-6.6 2.4L45 24l-2.4-6.6L36 15l6.6-2.4Z" fill="#FBEFC8" stroke="#3F3A34" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h4>温柔回信 · 先听你说完</h4>
+        <p>不评判、不急着讲道理。它先接住你的情绪，再陪你找一个今天就能做到的小小下一步。</p>
+      </article>
+
+      <!-- 3 -->
+      <article class="card reveal">
+        <span class="no">03</span>
+        <div class="ico" style="background:#FBEFC8;">
+          <svg viewBox="0 0 56 56" fill="none" aria-hidden="true">
+            <circle cx="36" cy="18" r="9" fill="#FBEFC8" stroke="#3F3A34" stroke-width="2.4"/>
+            <path d="M36 3v4M49 18h4M45 8l3-3M27 8l-3-3M23 18h-4" stroke="#3F3A34" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M14 40c-5 0-8-3.6-8-8s3-8 8-8c1-4 4.4-7 9-7s8 3 9 7h1c5 0 8 3.6 8 8s-3.6 8-8 8Z" fill="#FFFDF7" stroke="#3F3A34" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M18 48h4M28 48h4M38 48h4" stroke="#3F3A34" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h4>心情气象站 · 看见情绪的形</h4>
+        <p>每天十秒打个卡，把笼统的"好烦"拆成具体的词。一个月后，你会看见属于自己的天气规律。</p>
+      </article>
+
+      <!-- 4 -->
+      <article class="card reveal">
+        <span class="no">04</span>
+        <div class="ico" style="background:#E6DFF6;">
+          <svg viewBox="0 0 56 56" fill="none" aria-hidden="true">
+            <rect x="10" y="24" width="36" height="24" rx="9" fill="#FFFDF7" stroke="#3F3A34" stroke-width="2.4"/>
+            <path d="M19 24v-6c0-6 4-10 9-10s9 4 9 10v6" stroke="#3F3A34" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M28 31c-2-2.6-8-2-8 1.8 0 2.8 4.4 5 8 7 3.6-2 8-4.2 8-7 0-3.8-6-4.4-8-1.8Z" fill="#CFC2EC" stroke="#3F3A34" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h4>匿名树洞 · 隐私是底线</h4>
+        <p>不需要真实姓名。内容加密存放，一键删除不可恢复；家长、老师、学校都看不到你的信。</p>
+      </article>
+
+      <!-- 5 -->
+      <article class="card reveal">
+        <span class="no">05</span>
+        <div class="ico" style="background:#D9EAF7;">
+          <svg viewBox="0 0 56 56" fill="none" aria-hidden="true">
+            <path d="M40 8c-9 1-13 9-15 16-1 4-1 8 1 11" stroke="#3F3A34" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="38" cy="10" r="4" fill="#B9D9EF" stroke="#3F3A34" stroke-width="2.2"/>
+            <path d="M30 40c4-1 11-4 14-9" stroke="#3F3A34" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M32 34c-8 2-13 7-14 14 8 0 13-4 15-10" fill="#FFFDF7" stroke="#3F3A34" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M18 20c0 3-2 5-5 5 3 0 5 2 5 5 0-3 2-5 5-5-3 0-5-2-5-5Z" fill="#FFFDF7" stroke="#3F3A34" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h4>暖心工具包 · 情绪上头时</h4>
+        <p>4-7-8 呼吸、30 秒身体扫描、捏泡泡小游戏和一张"低落时听"的歌单，课间十分钟就能用完。</p>
+      </article>
+
+      <!-- 6 -->
+      <article class="card reveal">
+        <span class="no">06</span>
+        <div class="ico" style="background:#F9DCD6;">
+          <svg viewBox="0 0 56 56" fill="none" aria-hidden="true">
+            <path d="M8 34c0-6 5-10 11-10 5 0 8 3 9 6M18 24V14c0-3 2-5 5-5s5 2 5 5v14" stroke="#3F3A34" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M28 44c-2 2-6 2-8 0M16 44c-2 2-6 2-8 0" stroke="#3F3A34" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M38 40h8c3 0 5-2 5-5V21c0-3-2-5-5-5h-8c-3 0-5 2-5 5v14c0 3 2 5 5 5Z" fill="#FFFDF7" stroke="#3F3A34" stroke-width="2.4"/>
+            <path d="M40 33c2-2 6-2 8 0" stroke="#3F3A34" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h4>守护接力 · 一定有人接住</h4>
+        <p>一旦识别到自伤、被欺凌、被伤害的表达，AI 会停下来，把心理援助热线放在最前面，而不是继续"聊天"。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 心情气象站 ===================== -->
+<section id="mood">
+  <div class="wrap">
+    <div class="mood-card reveal">
+      <div class="mood-left">
+        <h3>今天，你的天气怎么样？</h3>
+        <p>情绪说不清楚的时候，先用一个词把它捞上来。选一个此刻最接近的，看看它想对你说什么。</p>
+        <div class="mood-chips" id="chips">
+          <button class="chip" data-key="sunny" style="--chip-c:#FBEFC8"><i></i><span>晴朗</span></button>
+          <button class="chip" data-key="cloudy" style="--chip-c:#D9EAF7"><i></i><span>有点闷</span></button>
+          <button class="chip" data-key="rainy" style="--chip-c:#CFC2EC"><i></i><span>下雨了</span></button>
+          <button class="chip" data-key="windy" style="--chip-c:#D5EBDE"><i></i><span>坐不住</span></button>
+          <button class="chip" data-key="foggy" style="--chip-c:#E8E2D8"><i></i><span>说不清</span></button>
+          <button class="chip" data-key="tired" style="--chip-c:#F9DCD6"><i></i><span>很累</span></button>
+        </div>
+      </div>
+      <div class="mood-out">
+        <span class="tag">心邮局 · 此刻回你一句</span>
+        <p class="quote" id="moodQuote">情绪没有对错，先被看见，才可能被安放。</p>
+        <p class="sub" id="moodSub">点一个上面的小云朵，它会接住你此刻的状态。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 三步流程 ===================== -->
+<section style="padding-top:20px;">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-kicker">H O W &nbsp; I T &nbsp; W O R K S</span>
+      <h2>投递一封心情，只要三步</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-top">
+          <span class="step-no" style="--sbg:#F9DCD6;background:#F9DCD6;">01</span>
+          <h4>写下来</h4>
+        </div>
+        <p>一句话也行，一个表情也行。写完可以先不寄，草稿箱会等你到你想说的那天。</p>
+        <div class="dashline"></div>
+      </div>
+      <div class="step reveal">
+        <div class="step-top">
+          <span class="step-no" style="background:#D5EBDE;">02</span>
+          <h4>收一封回信</h4>
+        </div>
+        <p>它会先说"我听见了"，再问你想不想多聊一点。不想聊，就合上信箱去睡觉。</p>
+        <div class="dashline"></div>
+      </div>
+      <div class="step reveal">
+        <div class="step-top">
+          <span class="step-no" style="background:#FBEFC8;">03</span>
+          <h4>慢慢变好一点</h4>
+        </div>
+        <p>每周一次小回顾：把"我不行"换成"我这周撑过来了"，把那些微小的胜利记下来。</p>
+        <div class="dashline"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 直接写信 ===================== -->
+<section class="letter-sec" id="letter">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-kicker">W R I T E &nbsp; H E R E</span>
+      <h2>就在这里，写下你的信</h2>
+      <p>不用跳到别的页面，想到一句就写一句。投递出去，回头就能收到一封回信。</p>
+    </div>
+
+    <div class="letter-grid">
+      <div class="letter-paper reveal">
+        <span class="tape" aria-hidden="true"></span>
+        <p class="to">寄给：心邮局 · 寄信人：匿名</p>
+
+        <input class="w-title" id="wTitle" maxlength="30" placeholder="给这封信起个名字（可以不写）" />
+        <textarea class="w-body" id="wBody" placeholder="把心里想说的话写在这里……
+比如：今天其实有一件小事让我很难受，但我不敢跟任何人说。"></textarea>
+
+        <div class="w-chips" id="wChips">
+          <button class="chip" data-key="sunny"  style="--chip-c:#FBEFC8"><i></i><span>晴朗</span></button>
+          <button class="chip" data-key="cloudy" style="--chip-c:#D9EAF7"><i></i><span>有点闷</span></button>
+          <button class="chip" data-key="rainy"  style="--chip-c:#CFC2EC"><i></i><span>下雨了</span></button>
+          <button class="chip" data-key="windy"  style="--chip-c:#D5EBDE"><i></i><span>坐不住</span></button>
+          <button class="chip" data-key="foggy"  style="--chip-c:#E8E2D8"><i></i><span>说不清</span></button>
+          <button class="chip" data-key="tired"  style="--chip-c:#F9DCD6"><i></i><span>很累</span></button>
+        </div>
+
+        <div class="w-bar">
+          <span class="w-count" id="wCount">0 字 · 草稿会自动保存</span>
+          <div class="w-acts">
+            <button class="btn btn-ghost" id="wDraft"><span>存草稿</span></button>
+            <button class="btn btn-fill" id="wSend"><span>投递并收信</span>
+              <svg width="17" height="12" viewBox="0 0 20 12" fill="none" aria-hidden="true">
+                <path d="M1 6h16M12 1.5 17 6l-5 4.5" stroke="#3F3A34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p class="w-tip">存草稿后会出现在<a href="mailbox.html">我的信箱 · 草稿</a>里，随时接着写；也可以去<a href="write.html">独立写信页</a>（支持 Ctrl + Enter 投递、更多写作提示）。</p>
+      </div>
+
+      <div class="reply-card reveal">
+        <div class="reply-head">
+          <div class="who">
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <circle cx="24" cy="24" r="21" fill="#E6DFF6" stroke="#3F3A34" stroke-width="2.2"/>
+              <path d="M16 26c0-5 3.6-9 8-9s8 4 8 9" stroke="#3F3A34" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="19.5" cy="22" r="2" fill="#3F3A34"/>
+              <circle cx="28.5" cy="22" r="2" fill="#3F3A34"/>
+              <path d="M20 32c2.4 2 5.6 2 8 0" stroke="#3F3A34" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <div>
+              <strong>心邮局回信</strong>
+              <em>示例回信 · 投递后为你生成</em>
+            </div>
+          </div>
+          <div class="tabs" id="tabs">
+            <button class="tab on" data-k="warm">温柔版</button>
+            <button class="tab" data-k="calm">理性版</button>
+            <button class="tab" data-k="light">轻松版</button>
+          </div>
+        </div>
+        <div class="reply-body" id="replyBody"></div>
+        <div class="reply-foot">
+          <span class="tag-pill">不评判</span>
+          <span class="tag-pill">不替代专业帮助</span>
+          <span class="tag-pill">随时可删除</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 安全守护 ===================== -->
+<section id="safety">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-kicker">S A F E T Y &nbsp; F I R S T</span>
+      <h2>温柔之前，先把安全放稳</h2>
+      <p>一个能让孩子放心的信箱，必须同时做到两件事：不泄露，和在危险的时候不沉默。</p>
+    </div>
+
+    <div class="safety-grid">
+      <div class="panel reveal">
+        <h3>四条隐私承诺</h3>
+        <span class="hint">写进产品设计，也写进打开信箱的第一屏。</span>
+        <ul class="plist">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#D5EBDE" stroke="#3F3A34" stroke-width="2"/><path d="M7 12.4 10.6 16 17 8.6" stroke="#3F3A34" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b>不采集身份信息</b><span>不需要真实姓名、学校、住址与手机号；昵称与头像随时可换，也不用绑定社交账号。</span></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#D5EBDE" stroke="#3F3A34" stroke-width="2"/><path d="M7 12.4 10.6 16 17 8.6" stroke="#3F3A34" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b>信件加密，仅本人可见</b><span>本地与云端双层加密存储，不用于训练模型、不做用户画像，一键删除后不可恢复。</span></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#D5EBDE" stroke="#3F3A34" stroke-width="2"/><path d="M7 12.4 10.6 16 17 8.6" stroke="#3F3A34" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b>不给家长和老师开后台</b><span>不提供任何"家长查看版"，不做情绪排名与班级对比。信任是唯一入口。</span></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#D5EBDE" stroke="#3F3A34" stroke-width="2"/><path d="M7 12.4 10.6 16 17 8.6" stroke="#3F3A34" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b>说清 AI 的边界</b><span>它是陪伴者，不做诊断、不开药、不承诺疗效，也不假装自己是人。</span></div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="panel hotline reveal">
+        <h3>危机时刻，转给真实的人</h3>
+        <span class="hint">识别到自伤、自杀、被欺凌、被家暴等高危表达时，页面立即切换到"人工守护"模式。</span>
+        <div class="tel"><strong>12356</strong><span>全国统一心理援助热线</span></div>
+        <div class="tel"><strong>12355</strong><span>青少年服务台 · 心理与法律咨询</span></div>
+        <div class="tel"><strong>110 / 120</strong><span>正在发生的危险，请立刻拨打</span></div>
+        <div class="flow">
+          <span>AI 暂停常规回应</span><i></i><span>给出热线与可信成人</span><i></i><span>协助联系学校心理老师</span>
+        </div>
+        <p class="safety-note">如果曾经授权过"紧急联络人"，系统只会发出"这个孩子需要被关注"的提醒，<b>不会</b>发送信件原文；开启前会提前告知、随时可以关闭。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 关于 ===================== -->
+<section id="about" style="padding-top:20px;">
+  <div class="wrap about-wrap">
+    <div class="reveal">
+      <span class="sec-kicker">A B O U T &nbsp; U S</span>
+      <h2>我们不是想让 AI 代替大人，<br>而是想让孩子的沉默被听见。</h2>
+      <p>青春期的沉默往往不是"不想说"，而是"说了也没用"。所以这个信箱把顺序倒过来：先接住情绪，再谈办法；先保证安全与隐私，再谈功能有多聪明。</p>
+      <p>它由一群关注青少年心理的教育科普社团成员设计——我们读发展心理学，也记得自己十六岁时的晚上。技术在这里只是桥，桥的那一头，永远应该站着一个真实的人。</p>
+      <ul class="about-points">
+        <li><strong>倾听优先：</strong><span>回信里 70% 是理解与确认，30% 才是建议。</span></li>
+        <li><strong>不制造依赖：</strong><span>不推送"你只有我"，而是鼓励你走向真实的关系。</span></li>
+        <li><strong>可被审视：</strong><span>回信规则、危机识别标准向学校与家长公开说明。</span></li>
+      </ul>
+    </div>
+    <svg class="about-art reveal" viewBox="0 0 460 380" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <g stroke="#3F3A34" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#wob)" fill="none">
+        <path d="M232 14c86 0 154 30 184 86s12 128-24 172-100 66-172 62-120-36-146-84S40 138 76 88 158 14 232 14Z" fill="#F1ECFA" stroke="none"/>
+        <path d="M118 300c6-52 8-96 4-134" stroke-width="3"/>
+        <path d="M122 236c-30-6-44-26-42-50 26-2 44 14 42 50Z" fill="#D5EBDE"/>
+        <path d="M124 196c30-6 44-26 42-50-26-2-44 14-42 50Z" fill="#B6DDC6"/>
+        <path d="M122 160c-24-6-34-22-32-44 20-2 34 12 32 44Z" fill="#B6DDC6"/>
+        <path d="M126 268c26-4 38-20 38-40-22-2-38 12-38 40Z" fill="#D5EBDE"/>
+        <path d="M96 306h96" stroke-width="3"/>
+        <path d="M286 322c-4-40-2-72 6-98" stroke-width="3"/>
+        <path d="M292 268c-24-4-36-18-36-36 20-2 36 10 36 36Z" fill="#FBEFC8"/>
+        <path d="M294 236c24-6 34-20 32-38-20-2-34 10-32 38Z" fill="#F4DFA1"/>
+        <path d="M330 120c-8-8-24-6-24 6 0 10 14 18 24 24 10-6 24-14 24-24 0-12-16-14-24-6Z" fill="#F9DCD6"/>
+        <path d="M330 150v44" stroke-width="2.4" stroke-dasharray="2 8"/>
+        <path d="M356 78l3.6 10 10 3.6-10 3.6-3.6 10-3.6-10-10-3.6 10-3.6Z" fill="#FBEFC8"/>
+        <path d="M204 86l2.6 7.2 7.2 2.6-7.2 2.6-2.6 7.2-2.6-7.2-7.2-2.6 7.2-2.6Z" fill="#F9DCD6"/>
+        <path d="M252 330h96" stroke-width="3"/>
+        <path d="M290 330c-2-20 0-34 4-44" stroke-width="2.4"/>
+        <path d="M294 304c-12-2-18-9-18-18 11-1 18 4 18 18Z" fill="#D5EBDE"/>
+        <path d="M296 288c12-2 18-9 18-18-11-1-18 4-18 18Z" fill="#B6DDC6"/>
+        <path d="M150 300c8-4 16-4 22 2" stroke-width="2.4" stroke="#B9B1A4" stroke-dasharray="2 8"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ===================== Footer ===================== -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="logo">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M5 16c0-4 2-6 6-6h26c4 0 6 2 6 6v18c0 4-2 6-6 6H11c-4 0-6-2-6-6Z" fill="#D5EBDE" stroke="#3F3A34" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M6 17l18 12 18-12" stroke="#3F3A34" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="logo-txt"><strong>心邮局</strong><em>AI 情绪邮箱</em></span>
+        </div>
+        <p>一个面向 12–18 岁青少年的情绪表达空间。<br>把说不出口的话写下来，然后被温柔地读完。</p>
+      </div>
+      <div class="foot-col">
+        <h5>信箱</h5>
+        <ul>
+          <li><a href="write.html">写一封信</a></li>
+          <li><a href="mailbox.html">我的信箱</a></li>
+          <li><a href="#mood">心情气象站</a></li>
+          <li><a href="#features">暖心工具包</a></li>
+          <li><a href="#features">匿名树洞</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h5>守护</h5>
+        <ul>
+          <li><a href="#safety">隐私说明</a></li>
+          <li><a href="#safety">危机转介</a></li>
+          <li><span>家长指南（即将上线）</span></li>
+          <li><span>给老师的一页</span></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h5>关于</h5>
+        <ul>
+          <li><a href="#about">设计手记</a></li>
+          <li><span>团队：教育科普社团</span></li>
+          <li><span>合作：校园心理中心</span></li>
+          <li><span>反馈：hello@xinpostbox</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 心邮局 · 青少年 AI 情绪邮箱 · 校园公益设计概念</span>
+      <span class="deco">
+        <svg width="26" height="18" viewBox="0 0 26 18" fill="none" aria-hidden="true"><path d="M2 12c4-6 8-6 12 0s8 6 10 0" stroke="#B9B1A4" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>本页为设计概念演示，AI 回信为示例文本，不构成心理诊断或医疗建议</span>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ===================== 心情气象 ===================== */
+var MOOD = {
+  sunny:{q:'"今天的阳光，值得被记住一点点。"', s:'把它记下来吧——具体的快乐，会在下雨那天派上用场。'},
+  cloudy:{q:'"闷闷的，不代表你做错了什么。"', s:'说不清就先不解释。写三行字，或者只是坐着发会儿呆，都可以。'},
+  rainy:{q:'"下雨的时候，允许自己慢一点。"', s:'不用马上振作。要不要试着写下：此刻最让你难受的那一件小事？'},
+  windy:{q:'"坐不住，是因为心里有东西在跑。"', s:'试试站起来走两分钟、喝口水，再回来。身体先安静，脑子才跟得上。'},
+  foggy:{q:'"说不清，也是一种真实的状态。"', s:'那就先不命名它。用三个"有点……"开头，随便写，写完就合上。'},
+  tired:{q:'"累不是懒，是你的电量真的低了。"', s:'今天可以只做一件事：早点睡。剩下的，明天的心邮局还在。'}
+};
+var chips = document.querySelectorAll('#chips .chip');
+var qEl = document.getElementById('moodQuote');
+var sEl = document.getElementById('moodSub');
+for (var i = 0; i < chips.length; i++) {
+  chips[i].addEventListener('click', function () {
+    var key = this.getAttribute('data-key');
+    for (var j = 0; j < chips.length; j++) chips[j].classList.remove('on');
+    this.classList.add('on');
+    qEl.textContent = MOOD[key].q;
+    sEl.textContent = MOOD[key].s;
+  });
+}
+
+/* ===================== 回信版本切换 ===================== */
+var REPLIES = {
+  warm: [
+    '我读完了。谢谢你把这些写给我——能把"撑不住了"打出来，本身就需要很大的力气。',
+    '被最亲的人误解，往往比考砸本身更难受。所以你现在这么累，不是因为太脆弱，而是因为这件事真的很重。',
+    '如果今晚不想再想学习的事，就先什么都不做。想试试的话，可以写下今天你做到的三件小事，哪怕只是"起床了""去上学了""把这封信寄出来了"。',
+    '我在这里。你想写第二封的时候，随时都在。'
+  ],
+  'calm': [
+    '我们先把两件事分开看：一次成绩波动，不等于你不努力；妈妈的一句话，也不等于别人对你的最终评价。',
+    '如果愿意，可以记录一下这次考前的复习时间和具体薄弱点，用事实而不是情绪去和她聊一次——比如"我这次数学花了 6 小时，主要卡在函数"。',
+    '今晚只做一件能立刻改善的事：从错题里挑 3 道最想弄懂的，其余的留到明天。',
+    '撑不住的时候，可以来找学校的心理老师聊聊，那不是"有问题"，是给自己加一个帮手。'
+  ],
+  light: [
+    '数学这次没站在你这边，但"你有在努力"这件事，我看见了。',
+    '建议把"你就是不努力"这句话存进一个叫"大人随口说说"的文件夹，等考完、心情好的时候再打开，你可能会笑出声。',
+    '现在先奖励自己：喝一口水，伸一个长长的懒腰，把卷子翻面扣在桌上。',
+    '明天再打这一仗。今天你已经够辛苦了。'
+  ]
+};
+var bodyEl = document.getElementById('replyBody');
+var tabs = document.querySelectorAll('#tabs .tab');
+function renderReply(key) {
+  var arr = REPLIES[key];
+  var html = '';
+  for (var i = 0; i < arr.length; i++) html += '<p>' + arr[i] + '</p>';
+  bodyEl.innerHTML = html;
+}
+for (var t = 0; t < tabs.length; t++) {
+  tabs[t].addEventListener('click', function () {
+    for (var k = 0; k < tabs.length; k++) tabs[k].classList.remove('on');
+    this.classList.add('on');
+    renderReply(this.getAttribute('data-k'));
+  });
+}
+renderReply('warm');
+
+/* ===================== 滚动揭示 ===================== */
+(function () {
+  var els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) {
+    for (var i = 0; i < els.length; i++) els[i].classList.add('in');
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  for (var j = 0; j < els.length; j++) io.observe(els[j]);
+})();
+
+/* ===================== 首页直接写信 ===================== */
+(function () {
+  var LETTER_KEY = 'xinpost_letters_v1';
+  var DRAFT_KEY  = 'xinpost_draft_v1';
+
+  var titleEl = document.getElementById('wTitle');
+  var bodyEl  = document.getElementById('wBody');
+  var countEl = document.getElementById('wCount');
+  var chipsEl = document.querySelectorAll('#wChips .chip');
+  if (!titleEl || !bodyEl) return;
+
+  var mood = '';
+  var draftId = '';
+  var toastEl = null;   // 提示条在脚本之后，取用时机放宽
+  var toastTimer = null;
+
+  function toast(msg) {
+    if (!toastEl) toastEl = document.getElementById('toast');
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2000);
+  }
+
+  function count() {
+    var n = bodyEl.value.replace(/\s/g, '').length;
+    countEl.textContent = n + ' 字 · 草稿会自动保存';
+  }
+
+  function saveDraft() {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        id: draftId, title: titleEl.value, body: bodyEl.value, mood: mood, ts: Date.now()
+      }));
+    } catch (e) {}
+  }
+
+  /* 写进「我的信箱」（同 id 覆盖，不会重复） */
+  function upsertLocal(letter) {
+    try {
+      var arr = JSON.parse(localStorage.getItem(LETTER_KEY) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      var at = -1;
+      for (var i = 0; i < arr.length; i++) {
+        if (String(arr[i].id) === String(letter.id)) { at = i; break; }
+      }
+      if (at > -1) arr[at] = letter; else arr.unshift(letter);
+      localStorage.setItem(LETTER_KEY, JSON.stringify(arr));
+    } catch (e) {}
+  }
+
+  function persistDraft() {
+    if (!draftId) draftId = 'L' + Date.now() + Math.floor(Math.random() * 900 + 100);
+    upsertLocal({
+      id: draftId,
+      title: titleEl.value.trim(),
+      content: bodyEl.value,
+      mood: mood || 'foggy',
+      ts: Date.now(),
+      status: 'draft'
+    });
+    saveDraft();
+  }
+
+  var draftTimer = null;
+  function later() { clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 500); }
+
+  function restoreDraft() {
+    var raw = null;
+    try { raw = localStorage.getItem(DRAFT_KEY); } catch (e) {}
+    if (!raw) return;
+    var d;
+    try { d = JSON.parse(raw); } catch (e) { return; }
+    if (!d || (!d.body && !d.title)) return;
+    titleEl.value = d.title || '';
+    bodyEl.value  = d.body || '';
+    if (d.id) draftId = d.id;
+    if (d.mood) {
+      mood = d.mood;
+      for (var i = 0; i < chipsEl.length; i++) {
+        if (chipsEl[i].getAttribute('data-key') === d.mood) chipsEl[i].classList.add('on');
+      }
+    }
+    toast('已恢复上次没写完的草稿');
+  }
+
+  for (var i = 0; i < chipsEl.length; i++) {
+    chipsEl[i].addEventListener('click', function () {
+      mood = this.getAttribute('data-key');
+      for (var j = 0; j < chipsEl.length; j++) chipsEl[j].classList.remove('on');
+      this.classList.add('on');
+      saveDraft();
+    });
+  }
+
+  titleEl.addEventListener('input', later);
+  bodyEl.addEventListener('input', function () { count(); later(); });
+
+  bodyEl.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById('wSend').click();
+    }
+  });
+
+  var draftBtn = document.getElementById('wDraft');
+  if (draftBtn) {
+    draftBtn.addEventListener('click', function () {
+      if (!bodyEl.value.trim()) { toast('先写一点点，再存草稿吧'); bodyEl.focus(); return; }
+      persistDraft();
+      toast('已存进「我的信箱 · 草稿」，随时可以接着写');
+    });
+  }
+
+  var sendBtn = document.getElementById('wSend');
+  if (sendBtn) {
+    sendBtn.addEventListener('click', function () {
+      var content = bodyEl.value.trim();
+      if (!content) { toast('信还是空的，写一句也好'); bodyEl.focus(); return; }
+      if (content.length < 4) { toast('再多写几个字，让我读得懂一点点'); bodyEl.focus(); return; }
+
+      if (!draftId) draftId = 'L' + Date.now() + Math.floor(Math.random() * 900 + 100);
+      var letter = {
+        id: draftId,
+        title: titleEl.value.trim(),
+        content: content,
+        mood: mood || 'foggy',
+        ts: Date.now(),
+        status: 'sent'
+      };
+
+      upsertLocal(letter);
+      try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+
+      location.href = 'reply.html?id=' + encodeURIComponent(letter.id);
+    });
+  }
+
+  restoreDraft();
+  count();
+})();
+</script>
+<div class="toast" id="toast"></div>
+</body>
+</html>
